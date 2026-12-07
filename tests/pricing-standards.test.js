@@ -44,6 +44,8 @@ test('outsourced dyeing excludes legacy finishing until reviewed and charges onc
 
 import {materials,materialById,isOutsourced,suggestUnitPrice} from '../src/quote/catalog.js';
 test('SLM AlSi10Mg uses published solid density for weight but remains externally priced',()=>{
- const material=materialById('alsi10mg');assert.deepEqual(material.processes,['SLM']);assert.equal(material.density,2.67);assert(material.densitySource.includes('eos.info'));assert.equal(materialById('al').density,2.7);assert.deepEqual(materialById('al').processes,['CNC']);
+ const material=materialById('alsi10mg');assert.deepEqual(material.processes,['SLM']);assert.equal(material.density,2.67);assert(material.densitySource.includes('eos.info'));assert.equal(materialById('al').density,2.7);assert.deepEqual(materialById('al').processes,['CNC','SLM']);
  const p=part('slm','alsi10mg','',1,'SLM');p.measurement={volumeReliable:true,volumeMm3:1000};assert.equal(billingWeightState(p).value,2.67);assert(isOutsourced(p.config));assert.equal(suggestUnitPrice(p.measurement,'SLM',material.id),0);assert.throws(()=>calculateQuote([p],{...settings,automaticScope:'inhouse'}));assert(materials.filter(m=>m.processes.includes('SLM')).some(m=>m.id===material.id));
 });
+
+ test('SLM 6061 estimates mass with 2.70 density and requires external pricing',()=>{const p=part('6061','al','',1,'SLM');p.measurement={volumeReliable:true,volumeMm3:1000};assert.equal(billingWeightState(p).value,2.7);assert(isOutsourced(p.config));assert.equal(suggestUnitPrice(p.measurement,'SLM','al'),0);assert.throws(()=>calculateQuote([p],{...settings,automaticScope:'inhouse'}));});

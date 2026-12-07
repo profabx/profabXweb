@@ -34,7 +34,7 @@ export const materials=[
  {id:'resin',name:'标准光敏树脂',processes:['LCD','SLA'],density:1.12,priceG:0.85,note:'关注脆性、支撑痕与后固化'},
  {id:'tough',name:'韧性光敏树脂',processes:['LCD','SLA'],density:1.15,priceG:1.4,note:'性能依赖树脂牌号及后固化'},
  {id:'alsi10mg',name:'铝合金 AlSi10Mg',processes:['SLM'],density:2.67,priceG:0,densitySource:'https://www.eos.info/05-datasheet-images/Assets_MDS_Metal/EOS_Aluminium_AlSi10Mg/Material_Datasheet_EOS_Aluminium_AlSi10Mg_EN.pdf',note:'SLM 金属打印；EOS AlSi10Mg 公开资料参考密度 2.67 g/cm³，用于几何估重；实际致密度按供应商工艺确认，价格人工核定'},
- {id:'al',name:'铝合金 6061',processes:['CNC'],density:2.7,priceG:0.3,note:'关注刀具可达性与装夹'},
+ {id:'al',name:'铝合金 6061',processes:['CNC','SLM'],density:2.7,priceG:0.3,note:'CNC 关注刀具可达性与装夹；SLM 按供应商方案人工核价'},
  {id:'steel',name:'不锈钢',processes:['CNC','激光切割','SLM'],density:7.85,priceG:0.5,note:'需确认牌号与热处理'},
  {id:'nylon',name:'PA12 尼龙',processes:['SLS','MJF'],density:1.01,priceG:1.3,note:'关注吸湿、尺寸稳定及表面粗糙度'},
  {id:'pu',name:'PU 聚氨酯',processes:['硅胶复模'],density:1.1,priceG:1,note:'需确认母模、模具寿命与收缩率'}
