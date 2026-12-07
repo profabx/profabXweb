@@ -1,4 +1,4 @@
-const fields={pricingMode:'计价模式',pricingScheme:'适用报价方案',pricingWeightG:'单件计价重量g',pricingRateYuan:'核定元/g',pricingTransparent:'PAT10透明处理',process:'工艺',deviceId:'设备',materialId:'材料',materialSupplier:'材料厂商',toleranceRequirements:'公差要求',quantity:'数量',finalProcess:'最终量产工艺',color:'基础颜色',matte:'哑光外观',customColor:'期望颜色 / 色号',postProcess:'后处理',reviewNote:'审核备注',unitBaseYuan:'基础单价',postUnitYuan:'后处理单价',setupYuan:'一次设置费'};
+const fields={printInfillPercent:'填充密度评估%',pricingMode:'计价模式',pricingScheme:'适用报价方案',pricingWeightG:'单件计价重量g',pricingRateYuan:'核定元/g',pricingTransparent:'PAT10透明处理',process:'工艺',deviceId:'设备',materialId:'材料',materialSupplier:'材料厂商',toleranceRequirements:'公差要求',quantity:'数量',finalProcess:'最终量产工艺',color:'基础颜色',matte:'哑光外观',customColor:'期望颜色 / 色号',postProcess:'后处理',reviewNote:'审核备注',unitBaseYuan:'基础单价',postUnitYuan:'后处理单价',setupYuan:'一次设置费'};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const text=value=>value==null||value===''?'—':typeof value==='boolean'?(value?'是':'否'):Array.isArray(value)?value.map(v=>typeof v==='number'?Number(v.toFixed(3)):v).join(' × '):String(value);
 export function recordActivity(previous,next,now=Date.now()){

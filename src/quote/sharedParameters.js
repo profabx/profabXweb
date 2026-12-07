@@ -2,7 +2,7 @@ import {invalidateDyeingPrice} from './dyeing.js';
 import {standardPricingChange} from './pricing.js';
 import {materials,suggestUnitPrice,isExternalProcess} from './catalog.js';
 
-export const sharedManufacturingFields=['process','deviceId','materialId','materialSupplier','toleranceRequirements','quantity','finalProcess','color','matte','customColor','postProcess','reviewNote'];
+export const sharedManufacturingFields=['printInfillPercent','process','deviceId','materialId','materialSupplier','toleranceRequirements','quantity','finalProcess','color','matte','customColor','postProcess','reviewNote'];
 
 export function applySharedManufacturing(parts,selectedIds,change,sourceConfig){
  const ids=new Set(selectedIds),patch={...change};
