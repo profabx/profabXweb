@@ -12,6 +12,12 @@ export const materials=[
  {id:'petg',name:'PETG',processes:['FDM'],density:1.27,priceG:0.45,note:'兼顾韧性，需关注表面拉丝'},
  {id:'abs',name:'ABS',processes:['FDM'],density:1.04,priceG:0.65,note:'关注收缩、翘曲与层间应力'},
  {id:'tpu',name:'TPU',processes:['FDM','MJF'],density:1.21,priceG:1.1,note:'柔性材料，尺寸与支撑需复核'},
+ {id:'esun_tpe83a',name:'易生 eSUN TPE-83A',supplier:'易生 eSUN',family:'TPE',grade:'83A',processes:['FDM'],density:1.14,priceG:0,densityBasis:'manufacturer',densitySource:'https://www.esun3d.com/elastic-tpe-83a-product',nozzleC:[220,250],bedC:[45,60],note:'柔性 TPE；官网参考密度 1.14 g/cm³；需复核送料、回抽和支撑，价格待人工核定'},
+ {id:'xbc_peba90a',name:'鑫博川 PEBA 90A',supplier:'鑫博川',family:'PEBA',grade:'90A',processes:['FDM'],density:1.02,priceG:0,densityBasis:'printed-part-pending',densitySourceNote:'用户提供 XBC PEBA 性能表；打印体参考值，原图单位疑似误写，需供应商确认 g/cm³；尚未独立核验官网/淘宝密度',nozzleC:[230,230],note:'高弹材料；1.02 为所提供性能表的打印体参考密度，非已核验的原料真密度；单位及批次待确认，价格人工核定'},
+ {id:'xbc_peba85a',name:'鑫博川 PEBA 85A',supplier:'鑫博川',family:'PEBA',grade:'85A',processes:['FDM'],density:.98,priceG:0,densityBasis:'printed-part-pending',densitySourceNote:'用户提供 XBC PEBA 性能表；打印体参考值，原图单位疑似误写，需供应商确认 g/cm³；尚未独立核验官网/淘宝密度',nozzleC:[230,230],note:'高弹材料；0.98 为所提供性能表的打印体参考密度，非已核验的原料真密度；单位及批次待确认，价格人工核定'},
+ {id:'xbc_peba80a',name:'鑫博川 PEBA 80A',supplier:'鑫博川',family:'PEBA',grade:'80A',processes:['FDM'],density:.88,priceG:0,densityBasis:'printed-part-pending',densitySourceNote:'用户提供 XBC PEBA 性能表；打印体参考值，原图单位疑似误写，需供应商确认 g/cm³；尚未独立核验官网/淘宝密度',nozzleC:[230,230],note:'高弹材料；0.88 为所提供性能表的打印体参考密度，非已核验的原料真密度；单位及批次待确认，价格人工核定'},
+ {id:'bambu_tpu85a',name:'拓竹 TPU 85A',supplier:'拓竹',family:'TPU',grade:'85A',processes:['FDM'],density:1.18,priceG:0,densityBasis:'manufacturer',densitySource:'https://store.bblcdn.eu/s8/default/7b6892a53de543c2a357415aff537f49/Bambu_TPU_85A_Technical_Data_Sheet_a7233668-497b-487f-af8a-3adb49fafaa1.pdf',nozzleC:[200,250],bedC:[30,35],nozzleMm:[.6,.8],drying:'热风烘箱 70°C / 8h（按官方 TDS）',note:'柔性 TPU；ISO 1183 密度 1.18 g/cm³；干燥与送料路径按设备指南确认，价格人工核定'},
+ {id:'inslogic_pc_abs',name:'Inslogic PC-ABS',supplier:'Inslogic',family:'PC-ABS',processes:['FDM'],density:1.08,priceG:0,densityBasis:'manufacturer',densitySource:'https://www.inslogic3d.com/products/inslogic-pc-abs-filament',nozzleC:[260,280],bedC:[100,110],nozzleMm:[.4,.6],drying:'70°C / 12h 或 80°C / 6h',heatDeflectionC:103,heatDeflectionLoadMpa:.45,note:'PC/ABS 共混；密度 1.08 g/cm³；103°C 为 0.45MPa 下热变形温度，非长期使用温度；建议加热腔体，价格人工核定'},
  {id:'peba',name:'PEBA',processes:['FDM'],density:null,priceG:1.5,note:'弹性体；计价重量和风险需确认'},
  {id:'ppa_cf',name:'PPA-CF',processes:['FDM'],density:null,priceG:0,note:'按项目难度人工报价'},
  {id:'pps_cf',name:'PPS-CF',processes:['FDM'],density:null,priceG:0,note:'按项目难度人工报价'},
@@ -43,3 +49,5 @@ export const devices=['P2S','P1S','X2D','H2D','H2S','Reflex Turbo'].map(id=>({id
 export const postOptions=['无','去支撑 / 打磨','喷砂','喷漆','抛光','阳极氧化','染色','丝印'];
 export function materialById(id){return materials.find(m=>m.id===id)||materials[0];}
 export function suggestUnitPrice(m,process,materialId){const rule=pricingRule(process,materialId);if(!rule||typeof rule.sampleRate!=='number')return 0;const density=rule.density??materialById(materialId).density,mass=m?.volumeReliable&&Number.isFinite(density)&&density>0?m.volumeMm3/1000*density:0;return Math.round(Math.max(rule.pieceMin,mass*rule.sampleRate)*100)/100;}
+
+export const materialSuppliers=['拓竹','创想','易生 eSUN','鑫博川','Inslogic'];
