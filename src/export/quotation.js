@@ -28,7 +28,7 @@ function addContractSheet(wb,project,quote,images){
  const doc=quoteDocument(project,quote),d=doc.details,s=wb.addWorksheet('报价单',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.35,right:.35,top:.45,bottom:.45,header:.15,footer:.15}}});
  s.columns=quoteColumnWidths.map(w=>({width:w*1.2}));
  const spans=[];const span=(row,a,b,value)=>{spans.push({row,a,b,value});if(a!==b)s.mergeCells(row,a,row,b);s.getCell(row,a).value=value;};
- span(1,1,12,company.name+'报价合同');
+ span(1,1,12,company.name+(doc.trial?'试算报价单（推测待复核）':'报价合同'));
  span(2,1,2,'订单编号');span(2,3,6,project.id);span(2,7,7,'下单时间');span(2,8,9,d.orderDate);span(2,10,10,'计划交付时间');span(2,11,12,d.deliveryDate);
  for(const [r,left,value,right,other]of [[3,'甲方',d.buyer,'乙方',company.name],[4,'甲方联系人',d.buyerContact,'乙方联系人',company.contact],[5,'联系电话',d.buyerPhone,'联系电话',company.phone]]){span(r,1,2,left);span(r,3,6,value);span(r,7,8,right);span(r,9,12,other);}
  span(6,1,12,'项目信息：'+project.name);s.addRow(quoteColumns);
