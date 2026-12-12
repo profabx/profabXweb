@@ -3,3 +3,6 @@
 .doc-save-state{display:block}.doc-sync-progress{display:block;width:100%;height:5px;margin-top:6px;accent-color:#3370ff}.doc-sync-progress[hidden]{display:none!important}
 
 .doc-image-state{font:12px/1.6 system-ui;color:#646a73;white-space:pre-wrap;margin-top:20px}.doc-image-menu{width:220px}
+
+.doc-content .tiptap p{line-height:1.8;min-height:0;margin:0 0 12px}.doc-content .tiptap li{line-height:1.8;margin:4px 0}.doc-content .tiptap li>p{margin:0}.doc-content .tiptap ul,.doc-content .tiptap ol{margin:0 0 12px}.doc-content .tiptap strong,.doc-content .tiptap em{font-size:inherit;line-height:inherit}
+.cmf-reader-article p{line-height:1.8;margin:0 0 12px}.cmf-reader-article li{line-height:1.8;margin:4px 0}.cmf-reader-article li>p{margin:0}

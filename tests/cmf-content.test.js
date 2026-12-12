@@ -16,3 +16,5 @@ test('document formatting persists headings, colors, highlights and merged table
  for(const style of [{position:'fixed'},{color:'url(https://evil.test)'},{textAlign:'expression(test)'},{backgroundColor:'red;display:none'}])assert.throws(()=>validateTree([{tag:'p',style,children:['x']}]));
  for(const colspan of [-1,0,51,1.5,'2'])assert.throws(()=>validateTree([{tag:'td',colspan,children:[]}]));
 });
+
+test('ordered list start survives document persistence',()=>{assert.deepEqual(validateTree([{tag:'ol',start:5,children:[{tag:'li',children:['第五项']}]}])[0].start,5);assert.throws(()=>validateTree([{tag:'ol',start:-1,children:[]}]));});
