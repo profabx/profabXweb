@@ -1,8 +1,3 @@
-
- const allowed=new Set('p div span strong em b i u s h2 h3 h4 ul ol li blockquote pre code br hr table thead tbody tr td th img a sup sub'.split(' '));
- function render(nodes,parent){for(const n of nodes){if(typeof n==='string'){parent.append(document.createTextNode(n));continue;}if(!allowed.has(n.tag))continue;const el=document.createElement(n.tag);for(const key of ['href','src','alt'])if(n[key]&&(key==='alt'||/^(https?:\/\/|\/[^/]|\.\.?\/)/i.test(n[key])))el.setAttribute(key,n[key]);render(n.children||[],el);parent.append(el);}}
- window.renderCmfBlocks=render;
-
 const button=document.getElementById('cmf-directory-toggle');
 function closeMenu(){document.documentElement.removeAttribute('data-mobile-menu-expanded');button.setAttribute('aria-expanded','false');}
 button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';document.documentElement.toggleAttribute('data-mobile-menu-expanded',open);button.setAttribute('aria-expanded',String(open));});

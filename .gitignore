@@ -13,3 +13,5 @@ dist-admin/
 .rule-drafts/
 
 .cmf-backups/
+
+/public/cmf-reference/document-engine.js

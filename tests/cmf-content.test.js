@@ -10,3 +10,9 @@ test('CMF rejects executable markup, dangerous URLs and deeply nested documents'
  for(const tree of [[{tag:'script',children:[]}],[{tag:'img',src:'javascript:alert(1)'}],[{tag:'a',href:'data:text/html,test'}],[{tag:'iframe',children:[]}]])assert.throws(()=>validateTree(tree));
  let n=['text'];for(let i=0;i<35;i++)n=[{tag:'div',children:n}];assert.throws(()=>validateTree(n));
 });
+test('document formatting persists headings, colors, highlights and merged table cells',()=>{
+ const tree=[{tag:'h1',style:{textAlign:'center'},children:['标题']},{tag:'p',children:[{tag:'span',style:{color:'rgb(51, 112, 255)'},children:['蓝字']},{tag:'mark',style:{backgroundColor:'#fff1b8'},children:['高亮']}]},{tag:'td',colspan:2,rowspan:3,children:['合并']}];
+ assert.deepEqual(validateTree(tree),tree);
+ for(const style of [{position:'fixed'},{color:'url(https://evil.test)'},{textAlign:'expression(test)'},{backgroundColor:'red;display:none'}])assert.throws(()=>validateTree([{tag:'p',style,children:['x']}]));
+ for(const colspan of [-1,0,51,1.5,'2'])assert.throws(()=>validateTree([{tag:'td',colspan,children:[]}]));
+});
