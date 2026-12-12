@@ -15,3 +15,5 @@ dist-admin/
 .cmf-backups/
 
 /public/cmf-reference/document-engine.js
+
+.cmf-sync/

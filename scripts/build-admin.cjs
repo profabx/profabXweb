@@ -9,6 +9,6 @@ const result=spawnSync(process.execPath,[path.join(root,'node_modules/vite/bin/v
 process.exitCode=result.status??1;
 if(result.status===0){
  const dist=path.join(root,'dist-admin');
- fs.copyFileSync(path.join(__dirname,'admin-view.js'),path.join(dist,'admin-view.js'));
- for(const file of fs.readdirSync(dist).filter(name=>name.endsWith('.html'))){const target=path.join(dist,file),html=fs.readFileSync(target,'utf8');fs.writeFileSync(target,html.replace(/<\/body>/i,'<script src="./admin-view.js" defer></script></body>'));}
+ for(const name of ['admin-view.js','admin-sync.js'])fs.copyFileSync(path.join(__dirname,name),path.join(dist,name));
+ for(const file of fs.readdirSync(dist).filter(name=>name.endsWith('.html'))){const target=path.join(dist,file),html=fs.readFileSync(target,'utf8');fs.writeFileSync(target,html.replace(/<\/body>/i,'<script src="./admin-view.js" defer></script><script src="./admin-sync.js" defer></script></body>'));}
 }
