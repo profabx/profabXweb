@@ -11,3 +11,5 @@ work/
 
 dist-admin/
 .rule-drafts/
+
+.cmf-backups/

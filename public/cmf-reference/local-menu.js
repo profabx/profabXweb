@@ -1,3 +1,8 @@
+
+ const allowed=new Set('p div span strong em b i u s h2 h3 h4 ul ol li blockquote pre code br hr table thead tbody tr td th img a sup sub'.split(' '));
+ function render(nodes,parent){for(const n of nodes){if(typeof n==='string'){parent.append(document.createTextNode(n));continue;}if(!allowed.has(n.tag))continue;const el=document.createElement(n.tag);for(const key of ['href','src','alt'])if(n[key]&&(key==='alt'||/^(https?:\/\/|\/[^/]|\.\.?\/)/i.test(n[key])))el.setAttribute(key,n[key]);render(n.children||[],el);parent.append(el);}}
+ window.renderCmfBlocks=render;
+
 const button=document.getElementById('cmf-directory-toggle');
 function closeMenu(){document.documentElement.removeAttribute('data-mobile-menu-expanded');button.setAttribute('aria-expanded','false');}
 button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';document.documentElement.toggleAttribute('data-mobile-menu-expanded',open);button.setAttribute('aria-expanded',String(open));});
@@ -12,7 +17,7 @@ const note=document.createElement('p');note.className='cmf-reader-note';note.tex
 const article=document.createElement('article');article.className='cmf-reader-article sl-markdown-content';
 toolbar.append(back,heading,source);viewer.append(toolbar,note,article);main.append(viewer);
 const articlesReady=Promise.resolve(window.__cmfArticles||{});let reading=0;
-async function showArticle(url){const ticket=++reading;article.replaceChildren();try{const articles=await articlesReady;if(ticket!==reading)return;const path=new URL(url).pathname.replace(/\/+$/,''),entry=articles[path]||Object.entries(articles).find(([key])=>key.toLowerCase()===path.toLowerCase())?.[1];if(!entry){note.textContent='该条目的原站链接暂不可用，尚无可展示的正文。可通过原页入口核实。';return;}const title=document.createElement('h1');title.textContent=entry.title;const body=document.createElement('div');body.innerHTML=entry.html;article.append(title,body);note.textContent='ProFabX 资料正文 · 本地收录于 2026-10-31';}catch{if(ticket===reading)note.textContent='资料加载失败，请刷新页面重试，或通过原页入口查看。';}}
+async function showArticle(url){const ticket=++reading;article.replaceChildren();try{const articles=await articlesReady;if(ticket!==reading)return;const path=new URL(url).pathname.replace(/\/+$/,''),entry=articles[path]||Object.entries(articles).find(([key])=>key.toLowerCase()===path.toLowerCase())?.[1];if(!entry){note.textContent='该条目的原站链接暂不可用，尚无可展示的正文。可通过原页入口核实。';return;}const title=document.createElement('h1');title.textContent=entry.title;const body=document.createElement('div');if(entry.blocks)window.renderCmfBlocks(entry.blocks,body);else body.innerHTML=entry.html;article.append(title,body);note.textContent=entry.updatedAt?'ProFabX 资料正文 · 更新于 '+new Date(entry.updatedAt).toLocaleDateString('zh-CN'):'ProFabX 资料正文 · 本地收录于 2026-10-31';}catch{if(ticket===reading)note.textContent='资料加载失败，请刷新页面重试，或通过原页入口查看。';}}
 const normalize=value=>new URL(value,location.href).pathname.replace(/\/+$/,'')||'/';
 function activate(url,label){const path=normalize(url);let matched=false;document.querySelectorAll('.sidebar a').forEach(a=>{const selected=!matched&&normalize(a.href)===path;if(selected)matched=true;a.classList.toggle('cmf-current',selected);if(selected){a.setAttribute('aria-current','page');let parent=a.parentElement;while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}}else a.removeAttribute('aria-current');});
  const selected=document.querySelector('.sidebar a.cmf-current');if(selected)selected.scrollIntoView({block:'nearest'});
