@@ -17,3 +17,5 @@ dist-admin/
 /public/cmf-reference/document-engine.js
 
 .cmf-sync/
+
+/public/cmf-reference/manifest.json

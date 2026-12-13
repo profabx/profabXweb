@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{createPublisher}=require('../scripts/cmf-publisher.cjs'),{decodeImage}=require('../scripts/cmf-ocr.cjs'),{validateTree}=require('../scripts/cmf-content.cjs');
 const idle=async p=>{for(let i=0;i<100&&p.busy;i++)await new Promise(r=>setTimeout(r,5));assert.equal(p.busy,false);};
+test('deployment verification accepts a compact manifest and new saves can supersede a pending deployment',async()=>{const root=fs.mkdtempSync(path.join(os.tmpdir(),'cmf-sync-test-'));let live={};try{const p=createPublisher(root,{git:async a=>a[0]==='branch'?'main':'',online:async()=>live});p.enqueue('/a',{title:'a'},'a');await idle(p);assert.equal(p.current.state,'pushed');p.enqueue('/b',{title:'b'},'b');await idle(p);assert.equal(Object.keys(p.current.expected).length,2);live={...p.current.expected};await p.run();assert.equal(p.current.state,'deployed');}finally{fs.rmSync(root,{recursive:true,force:true});}});
 test('interrupted push survives restart, does not repeat commit and verifies deployment',async()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cmf-sync-test-'));let pushes=0,commits=0,cached=true,live={};const entry={title:'Test',blocks:[{tag:'p',children:['正文']}]};
  const git=async args=>{if(args[0]==='branch')return 'main';if(args[0]==='diff')return cached?'public/cmf-reference/articles.json':'';if(args[0]==='commit'){commits++;cached=false;}if(args[0]==='push'&&++pushes===1)throw Error('offline');return '';};

@@ -16,14 +16,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: site-cache
+        with:
+          path: dist
+          key: site-${{ runner.os }}-${{ hashFiles('src/**', 'scripts/**', 'tests/**', 'public/**', '!public/cmf-reference/articles.js', '!public/cmf-reference/articles.json', '!public/cmf-reference/manifest.json', '!public/cmf-reference/document-engine.js', '*.html', '*config*', 'package.json', 'pnpm-lock.yaml', '.github/workflows/deploy.yml') }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: pnpm/action-setup@v4
+        if: steps.site-cache.outputs.cache-hit != 'true'
         with:
           version: 10
       - run: pnpm install --frozen-lockfile
+        if: steps.site-cache.outputs.cache-hit != 'true'
       - name: Run tests
+        if: steps.site-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           pnpm test 2>&1 | Tee-Object -FilePath ci-test-output.log
@@ -35,7 +43,11 @@ jobs:
             exit $testExit
           }
       - run: pnpm build
+        if: steps.site-cache.outputs.cache-hit != 'true'
       - run: pnpm run build:admin
+        if: steps.site-cache.outputs.cache-hit != 'true'
+      - name: Validate and overlay CMF documents
+        run: node scripts/cmf-manifest.cjs dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
