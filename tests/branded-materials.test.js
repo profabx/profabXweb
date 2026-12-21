@@ -16,3 +16,18 @@ test('FDM supplier records retain independent density and require confirmed rate
   }
  }
 });
+
+import {supplierFor,suppliersForProcess,processes} from '../src/quote/catalog.js';
+test('supplier choices require a compatible grade, ignoring stale supplier defaults',()=>{
+ for(const process of processes){
+  const choices=suppliersForProcess(process);
+  if(process!=='FDM')assert.deepEqual(choices,['其他厂商']);
+  for(const m of materials.filter(m=>m.processes.includes(process))){
+   const name=supplierFor({process,materialId:m.id,materialSupplier:'拓竹'});
+   assert.equal(name,m.supplier||'其他厂商');
+   assert(choices.includes(name));
+  }
+ }
+ assert(!suppliersForProcess('FDM').includes('创想'));
+ assert.equal(supplierFor({process:'LCD',materialId:materials.find(m=>m.supplier==='拓竹').id}),'其他厂商');
+});

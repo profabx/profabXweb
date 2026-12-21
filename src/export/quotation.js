@@ -1,6 +1,6 @@
 import {company,quoteDocument,quoteColumns,quoteColumnWidths} from './quoteDocument.js';
 import {pricingRules,exportProjectSchedules} from '../quote/pricingStandards.js';
-import {materialById,isOutsourced,processLabel} from '../quote/catalog.js';
+import {supplierFor,materialById,isOutsourced,processLabel} from '../quote/catalog.js';
 export async function makeQuoteWorkbook(project,quote,{images={}}={}){
  const {default:ExcelJS}=await import('exceljs');const wb=new ExcelJS.Workbook();wb.creator='ProFabX';
  addContractSheet(wb,project,quote,images);
@@ -8,7 +8,7 @@ export async function makeQuoteWorkbook(project,quote,{images={}}={}){
  summary.columns=[{width:22},{width:76}];
  const detail=wb.addWorksheet('报价明细');detail.addRows([['ProFabX 零件明细'],['项目号',project.id],['价格仅作工程估算，未核实规则不能替代供应商正式报价'],['序号','零件名称','工艺','材料','数量','基础单价','后处理单价','设置费','小计','最终工艺','外包','外观需求']]);
  project.parts.forEach((p,i)=>{const c=p.config,l=quote.lines.find(x=>x.partId===p.id);detail.addRow([i+1,p.name,processLabel(c.process),materialById(c.materialId).name,Number(c.quantity),(l?.unitFen??Math.round(Number(c.unitBaseYuan)*100))/100,(l?.postFen??Math.round(Number(c.postUnitYuan)*100))/100,(l?.setupFen??Math.round(Number(c.setupYuan)*100))/100,(l?.amountFen||0)/100,c.finalProcess?processLabel(c.finalProcess):'',isOutsourced(c)?'是':'否',[c.color,c.matte?'哑光':'',c.customColor,c.reviewNote].filter(Boolean).join('；')]);});
- detail.getRow(4).getCell(13).value='材料厂商';detail.getRow(4).getCell(14).value='公差要求';project.parts.forEach((p,i)=>{detail.getRow(i+5).getCell(13).value=p.config.materialSupplier||'拓竹';detail.getRow(i+5).getCell(14).value=p.config.toleranceRequirements||'';});
+ detail.getRow(4).getCell(13).value='材料厂商';detail.getRow(4).getCell(14).value='公差要求';project.parts.forEach((p,i)=>{detail.getRow(i+5).getCell(13).value=supplierFor(p.config);detail.getRow(i+5).getCell(14).value=p.config.toleranceRequirements||'';});
  const extraHeaders=['计价规则','单件计价重量g','核定元/g','组起步补差','人工复核标记','重量来源','专用方案合计数量','补差前制造费','后处理总费'];extraHeaders.forEach((label,i)=>detail.getRow(4).getCell(15+i).value=label);
  project.parts.forEach((p,i)=>{const l=quote.lines.find(x=>x.partId===p.id),d=l?.pricing;const values=[d?.label||'人工报价',d?.weight??'',d?.rate??'',(l?.minimumTopupFen||0)/100,d?.review?'需人工复核':'',d?.weightSource||'',d?.projectQuantity??'',(l?.manufacturingFen||0)/100,(l?.postTotalFen||0)/100];values.forEach((value,j)=>detail.getRow(i+5).getCell(15+j).value=value);});
  detail.columns=[10,45,16,24,10,16,18,16,18,18,12,42,20,28,28,20,18,18,22,42,22,22,22].map(width=>({width}));

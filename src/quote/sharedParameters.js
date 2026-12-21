@@ -1,6 +1,6 @@
 import {invalidateDyeingPrice} from './dyeing.js';
 import {standardPricingChange} from './pricing.js';
-import {materials,suggestUnitPrice,isExternalProcess} from './catalog.js';
+import {supplierFor,materials,suggestUnitPrice,isExternalProcess} from './catalog.js';
 
 export const sharedManufacturingFields=['printInfillPercent','process','deviceId','materialId','materialSupplier','toleranceRequirements','quantity','finalProcess','color','matte','customColor','postProcess','reviewNote'];
 
@@ -16,6 +16,7 @@ export function applySharedManufacturing(parts,selectedIds,change,sourceConfig){
    Object.assign(config,standardPricingChange({}));
    if(!materials.some(m=>m.id===config.materialId&&m.processes.includes(config.process)))config.materialId=materials.find(m=>m.processes.includes(config.process))?.id||'pla';
    if(!Object.hasOwn(change,'deviceId'))config.deviceId='';
+   config.materialSupplier=supplierFor(config);
    config.deviceOverride=null;config.outsourced=isExternalProcess(config.process);
    config.unitBaseYuan=suggestUnitPrice(part.measurement,config.process,config.materialId);
   }

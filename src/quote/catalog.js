@@ -52,4 +52,14 @@ export const postOptions=['无','去支撑 / 打磨','喷砂','喷漆','抛光',
 export function materialById(id){return materials.find(m=>m.id===id)||materials[0];}
 export function suggestUnitPrice(m,process,materialId){const rule=pricingRule(process,materialId);if(!rule||typeof rule.sampleRate!=='number')return 0;const density=rule.density??materialById(materialId).density,mass=m?.volumeReliable&&Number.isFinite(density)&&density>0?m.volumeMm3/1000*density:0;return Math.round(Math.max(rule.pieceMin,mass*rule.sampleRate)*100)/100;}
 
-export const materialSuppliers=['拓竹','巴斯夫 BASF','Polymaker','创想','易生 eSUN','鑫博川','Inslogic'];
+export const otherSupplier='其他厂商';
+export const materialSuppliers=[...new Set(materials.map(m=>m.supplier).filter(Boolean))];
+export function supplierFor({process,materialId}){
+ return materials.find(m=>m.id===materialId&&m.processes.includes(process))?.supplier||otherSupplier;
+}
+export function suppliersForProcess(process){
+ const available=materials.filter(m=>m.processes.includes(process));
+ const names=materialSuppliers.filter(name=>available.some(m=>m.supplier===name));
+ if(!names.length||available.some(m=>!m.supplier))names.push(otherSupplier);
+ return names;
+}
