@@ -1,3 +1,4 @@
+import {filaments} from './filaments.js';
 import {pricingRule} from './pricingStandards.js';
 import {printerProfiles} from '../placement/printers.js';
 export const processes=['FDM','LCD','SLA','CNC','激光切割','SLM','SLS','MJF','硅胶复模'];
@@ -43,6 +44,7 @@ export const materials=[
  {id:'al',name:'铝合金 6061',processes:['CNC','SLM'],density:2.7,priceG:0.3,note:'CNC 关注刀具可达性与装夹；SLM 按供应商方案人工核价'},
  {id:'steel',name:'不锈钢',processes:['CNC','激光切割','SLM'],density:7.85,priceG:0.5,note:'需确认牌号与热处理'},
  {id:'nylon',name:'PA12 尼龙',processes:['SLS','MJF'],density:1.01,priceG:1.3,note:'关注吸湿、尺寸稳定及表面粗糙度'},
+ ...filaments,
  {id:'pu',name:'PU 聚氨酯',processes:['硅胶复模'],density:1.1,priceG:1,note:'需确认母模、模具寿命与收缩率'}
 ];
 export const devices=['P2S','P1S','X2D','H2D','H2S','Reflex Turbo'].map(id=>({id,name:id==='Reflex Turbo'?'黑格 Reflex Turbo':`拓竹 ${id}`,process:id==='Reflex Turbo'?'LCD':'FDM',verified:true,size:[...printerProfiles[id].modes[0].size],source:printerProfiles[id].source}));
@@ -50,4 +52,4 @@ export const postOptions=['无','去支撑 / 打磨','喷砂','喷漆','抛光',
 export function materialById(id){return materials.find(m=>m.id===id)||materials[0];}
 export function suggestUnitPrice(m,process,materialId){const rule=pricingRule(process,materialId);if(!rule||typeof rule.sampleRate!=='number')return 0;const density=rule.density??materialById(materialId).density,mass=m?.volumeReliable&&Number.isFinite(density)&&density>0?m.volumeMm3/1000*density:0;return Math.round(Math.max(rule.pieceMin,mass*rule.sampleRate)*100)/100;}
 
-export const materialSuppliers=['拓竹','创想','易生 eSUN','鑫博川','Inslogic'];
+export const materialSuppliers=['拓竹','巴斯夫 BASF','Polymaker','创想','易生 eSUN','鑫博川','Inslogic'];

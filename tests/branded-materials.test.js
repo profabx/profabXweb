@@ -3,3 +3,16 @@ const cases=[['esun_tpe83a',1.14,'易生 eSUN'],['xbc_peba90a',1.02,'鑫博川']
 test('branded FDM grades use separate density records and preserve generic materials',()=>{assert.equal(new Set(materials.map(m=>m.id)).size,materials.length);for(const [id,density,supplier] of cases){const m=materialById(id);assert.deepEqual(m.processes,['FDM']);assert.equal(m.density,density);assert.equal(m.supplier,supplier);assert(materialSuppliers.includes(supplier));const p={measurement:{volumeReliable:true,volumeMm3:1000},config:{materialId:id,process:'FDM'}};assert.equal(billingWeightState(p).value,density);}assert.equal(materialById('peba').density,null);assert.equal(materialById('tpu').density,1.21);});
 test('unverified PEBA printed density provenance cannot be mistaken for manufacturer verification',()=>{for(const id of ['xbc_peba90a','xbc_peba85a','xbc_peba80a']){const m=materialById(id);assert.equal(m.densityBasis,'printed-part-pending');assert(!m.densitySource);assert.match(m.densitySourceNote,/单位|确认/);}for(const id of ['esun_tpe83a','bambu_tpu85a','inslogic_pc_abs'])assert(materialById(id).densitySource.startsWith('https://'));});
 test('new brand materials never inherit unsupported generic rates or generate free automatic quotes',()=>{for(const [id] of cases){const p={id,name:id,measurement:{volumeReliable:true,volumeMm3:1000},config:{process:'FDM',materialId:id,quantity:1,pricingMode:'standard',pricingScheme:'material',unitBaseYuan:0,postUnitYuan:0,setupYuan:0}};assert.equal(suggestUnitPrice(p.measurement,'FDM',id),0);assert.throws(()=>calculateQuote([p],{automaticScope:'inhouse',discountPercent:0,taxPercent:0}),/人工报价/);}});
+
+test('FDM supplier records retain independent density and require confirmed rates',()=>{
+ for(const [name,count] of [['拓竹',42],['巴斯夫 BASF',15],['Polymaker',13]]){
+  const rows=materials.filter(m=>m.supplier===name);
+  assert(rows.length>=count);
+  for(const material of rows){
+   assert(material.density>0 && material.densitySource.startsWith('https://'));
+   const measurement={volumeReliable:true,volumeMm3:1000};
+   assert.equal(billingWeightState({measurement,config:{process:'FDM',materialId:material.id}}).value,material.density);
+   assert.equal(suggestUnitPrice(measurement,'FDM',material.id),0);
+  }
+ }
+});
