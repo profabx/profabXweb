@@ -25,3 +25,14 @@ test('mixed order keeps manual prices, fees, quantity and discount',()=>{
  const q=estimateQuote([p,b],{...settings,discountPercent:10,discountReason:'test'});
  assert.equal(q.lines[1].amountFen,20500);assert.equal(q.totalFen,q.baseFen-Math.round(q.baseFen*.1));
 });
+
+test('estimated unit never becomes a confirmed external price and invalid quantities stay blocked',()=>{
+ const p=part('CNC','cnc_wood_walnut');
+ const before=JSON.stringify(p);
+ const preview=estimateQuote([p],settings);
+ assert.equal(preview.lines[0].estimate.weight,0.609);
+ assert.equal(JSON.stringify(p),before);
+ assert.throws(()=>calculateQuote([p],settings),/外包/);
+ p.config.quantity=0;
+ assert.throws(()=>estimateQuote([p],settings),/数量/);
+});
