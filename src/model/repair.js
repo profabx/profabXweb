@@ -1,7 +1,7 @@
 import {BufferGeometry,Float32BufferAttribute,Vector2,Vector3,ShapeUtils} from 'three';
 import {measureGeometry} from './measure.js';
 // Deliberately conservative: remove only duplicates/degenerates and disconnected
-// planar sheets. Never delete a small closed solid just because it is small.
+// planar sheets or planar remnants on an independently closed shell. Never delete a small closed solid just because it is small.
 export function repairGeometry(input){
  const pos=input.attributes.position,ix=input.index?.array,vertices=[],ids=new Map(),faces=[],seen=new Set();
  const report={duplicates:0,degenerate:0,sheetFaces:0,filledLoops:0,filledFaces:0,skippedLoops:0,reoriented:0};
@@ -21,7 +21,35 @@ export function repairGeometry(input){
  faces.forEach((f,i)=>f.forEach(v=>{if(owner.has(v))parents[root(i)]=root(owner.get(v));else owner.set(v,i);}));
  const groups=new Map();faces.forEach((_,i)=>{const id=root(i),list=groups.get(id)||[];list.push(i);groups.set(id,list);});
  const connected=[...groups.values()],planes=connected.map(planar),remove=new Set();if(planes.some(x=>!x))connected.forEach((c,i)=>{if(planes[i])for(const f of c)remove.add(f);});
+ // At a non-manifold junction, split by manifold edges. A planar patch
+ // can be discarded only if its neighbours close without the patch.
+ const label=new Int32Array(faces.length);
+ components.forEach((group,id)=>{for(const i of group)label[i]=id;});
+ const closed=components.map(()=>true);
+ for(const entries of edges.values()){
+  if(entries.length===2)continue;
+  const counts=new Map();
+  for(const {index} of entries){const id=label[index];counts.set(id,(counts.get(id)||0)+1);}
+  for(const [id,count] of counts)if(count!==2)closed[id]=false;
+ }
+ const solidVertices=new Set();
+ components.forEach((group,id)=>{
+  if(closed[id]&&!planar(group))for(const i of group)for(const v of faces[i])solidVertices.add(v);
+ });
+ if(solidVertices.size){
+  const blocked=new Set();
+  for(const entries of edges.values())if(entries.length>2){
+   const open=entries.filter(e=>!closed[label[e.index]]);
+   if(open.length>1)for(const e of open)blocked.add(label[e.index]);
+  }
+  components.forEach((group,id)=>{
+   if(closed[id]||blocked.has(id)||remove.has(group[0])||!planar(group))return;
+   if(group.some(i=>faces[i].some(v=>solidVertices.has(v))))for(const i of group)remove.add(i);
+  });
+ }
  let kept=faces.filter((_,i)=>!remove.has(i));report.sheetFaces=remove.size;edges=edgesOf(kept);
+ // A standalone flat sheet has no volume. Capping it would double its surface.
+ if(!planes.some(x=>!x))edges.clear();
  const boundary=[...edges.values()].filter(e=>e.length===1).map(e=>e[0]),next=new Map(),incoming=new Map();
  for(const e of boundary){const list=next.get(e.a)||[];list.push(e);next.set(e.a,list);incoming.set(e.b,(incoming.get(e.b)||0)+1);}
  const visited=new Set(),loops=[];
@@ -39,7 +67,14 @@ export function repairGeometry(input){
   const triangles=ShapeUtils.triangulateShape(coords,[]);if(triangles.length!==loop.length-2){report.skippedLoops++;continue;}
   for(const t of triangles){const f=t.map(i=>contour[i]),n=point(f[1]).sub(point(f[0])).cross(point(f[2]).sub(point(f[0])));if(n.dot(normal)>0)[f[1],f[2]]=[f[2],f[1]];caps.push(f);}report.filledLoops++;report.filledFaces+=triangles.length;
  }
- kept.push(...caps);const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(vertices.flat(),3));g.setIndex(kept.flat());g.computeVertexNormals();return {geometry:g,report};
+ for(const f of caps)kept.push(f);
+ // Remove orphan coordinates too: bounding boxes include unreferenced positions.
+ const remap=new Int32Array(vertices.length).fill(-1),positions=[],indices=[];
+ for(const f of kept)for(const id of f){
+  if(remap[id]===-1){remap[id]=positions.length/3;positions.push(...vertices[id]);}
+  indices.push(remap[id]);
+ }
+ const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return {geometry:g,report};
 }
 export function repairPart(part){const {geometry,report}=repairGeometry(part.geometry);const measurement=measureGeometry(geometry,part.originalTransform,part.unit);return {...part,geometry,measurement,meshRepairOriginal:part.meshRepairOriginal||{position:Array.from(part.geometry.attributes.position.array),index:part.geometry.index?Array.from(part.geometry.index.array):null},meshRepairReport:report,supportPaint:undefined,config:{...part.config,dyeUnitYuan:undefined}};}
 export function restorePartMesh(part){if(!part.meshRepairOriginal)return part;const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(part.meshRepairOriginal.position,3));if(part.meshRepairOriginal.index)g.setIndex(part.meshRepairOriginal.index);g.computeVertexNormals();return {...part,geometry:g,measurement:measureGeometry(g,part.originalTransform,part.unit),meshRepairOriginal:undefined,meshRepairReport:undefined,supportPaint:undefined,config:{...part.config,dyeUnitYuan:undefined}};}

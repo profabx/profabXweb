@@ -9,3 +9,20 @@ test('original mesh can be restored after repair including JSON-persisted backup
 
 test('non-planar opening is reported instead of guessed',()=>{const g=openBox(),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)===5&&p.getY(i)===5&&p.getZ(i)===5)p.setX(i,6);const r=repairGeometry(g);assert.equal(r.report.filledLoops,0);assert(r.report.skippedLoops>0);assert.equal(measureGeometry(r.geometry).volumeReliable,false);});
 test('closed inner cavity survives automatic cleanup',()=>{const inner=new BoxGeometry(8,8,8).toNonIndexed(),p=inner.attributes.position;for(let i=0;i<p.count;i+=3)for(let k=0;k<3;k++){const t=p.array[(i+1)*3+k];p.array[(i+1)*3+k]=p.array[(i+2)*3+k];p.array[(i+2)*3+k]=t;}const r=repairGeometry(mergeGeometries([new BoxGeometry(10,10,10).toNonIndexed(),inner]));const m=measureGeometry(r.geometry);assert.equal(m.volumeReliable,true,m.issues.join(';'));assert.equal(m.cavityCount,1);assert(Math.abs(m.volumeMm3-488)<1e-5);assert.equal(r.report.filledLoops,0);});
+
+test('planar remnants touching a closed solid do not change bounds or grow caps',()=>{
+ for(const tip of [[5,5,5,5,5,-5,50,5,0],[5,5,5,50,5,0,50,5,20]]){
+  const box=new BoxGeometry(10,10,10).toNonIndexed();
+  box.setAttribute('position',new Float32BufferAttribute([...box.attributes.position.array,...tip],3));
+  const {geometry,report}=repairGeometry(box);
+  assert.equal(report.sheetFaces,1);assert.equal(report.filledLoops,0);
+  geometry.computeBoundingBox();assert.equal(geometry.boundingBox.max.x,5);
+  assert.equal(measureGeometry(geometry).volumeReliable,true);
+  assert.equal(repairGeometry(geometry).report.sheetFaces,0);
+ }
+});
+test('flat sheet alone never gains a coincident back cap',()=>{
+ const sheet=new BufferGeometry();
+ sheet.setAttribute('position',new Float32BufferAttribute([0,0,0,1,0,0,0,1,0],3));
+ assert.equal(repairGeometry(sheet).report.filledFaces,0);
+});

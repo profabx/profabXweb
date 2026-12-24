@@ -50,7 +50,7 @@ function creaseNormals(geometry) {
 
 /** Apply display normals to an owned geometry clone, preserving triangle order. */
 export function withPreviewNormals(part, geometry) {
- if (!geometry.index || !(part.sourceFormat === '3mf' || /\.3mf$/i.test(part.sourcePath || ''))) return geometry;
+ if (!geometry.index || !(part.meshRepairReport || part.sourceFormat === '3mf' || /\.3mf$/i.test(part.sourcePath || ''))) return geometry;
  const transform = part.originalTransform?.elements.join(',') || '';
  let cached = normalCache.get(part.geometry);
  if (!cached || cached.transform !== transform) {

@@ -36,3 +36,10 @@ test('3MF preview blends a shallow bend and isolates cached normals from thumbna
  assert.equal(next.getAttribute('normal').getZ(0),originalZ);
  for (const geometry of [source,preview,next]) geometry.dispose();
 });
+
+test('repaired STL keeps the wall separate from the flat surface',()=>{
+ const source=mesh([0,0,0,2,0,0,2,2,0,0,2,0,2,0,1],[0,1,2,0,2,3,1,4,2]);
+ const preview=withPreviewNormals({geometry:source,sourceFormat:'stl',meshRepairReport:{}},source.clone());
+ for(let i=0;i<6;i++)assert.equal(preview.attributes.normal.getZ(i),1);
+ for(let i=6;i<9;i++)assert.equal(preview.attributes.normal.getX(i),-1);
+});
