@@ -45,12 +45,7 @@ export function mount({element,content,onUpdate,onSave}){
  function openMenu(x,y,range=null){slashRange=range;search.hidden=false;menu.hidden=false;menu.style.left=Math.max(8,Math.min(innerWidth-285,x))+'px';menu.style.top=Math.max(8,Math.min(innerHeight-390,y))+'px';search.value='';paintMenu();search.focus();}
  search.oninput=paintMenu;search.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:-1)+menuItems.length)%Math.max(1,menuItems.length);highlight();}if(e.key==='Enter'){e.preventDefault();choose(active);}if(e.key==='Escape'){closeMenu();editor.commands.focus();}};
  const update=()=>{if(!editor)return;states.forEach(([b,mark])=>b.setAttribute('aria-pressed',String(editor.isActive(mark))));select.value=editor.isActive('heading')?String(editor.getAttributes('heading').level):'p';tableActions.hidden=!editor.isActive('table');const {from,to}=editor.state.selection;const selected=from!==to&&!editor.isActive('image');bubble.hidden=!selected;if(selected){const r=editor.view.coordsAtPos(from);bubble.style.left=Math.max(8,Math.min(innerWidth-280,r.left))+'px';bubble.style.top=Math.max(8,r.top-48)+'px';}const nav=host.querySelector('.doc-outline nav');nav.replaceChildren();editor.state.doc.descendants((n,pos)=>{if(n.type.name==='heading'){const b=document.createElement('button');b.textContent=n.textContent||'未命名标题';b.style.paddingLeft=(n.attrs.level-1)*12+'px';b.onclick=()=>editor.chain().focus().setTextSelection(pos+1).scrollIntoView().run();nav.append(b);}});};
- editor=new Editor({element:host.querySelector('.doc-content'),extensions:[StarterKit.configure({link:{openOnClick:false}}),TableKit.configure({table:{resizable:true}}),DocumentImage.configure({allowBase64:true}),TextStyle,Color,Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),Placeholder.configure({placeholder:'输入文字，或按 / 插入内容'})],content,onUpdate:()=>{update();onUpdate(editor.getHTML());},onSelectionUpdate:update,editorProps:{transformPastedHTML:normalizeClipboard,attributes:{'aria-label':'CMF文档正文',spellcheck:'false'},handleDrop(view,e,moved){
- if(moved||e.dataTransfer?.files.length!==1||e.dataTransfer.files[0].type!=='image/gif')return false;
- e.preventDefault();const drop=view.posAtCoords({left:e.clientX,top:e.clientY});
- if(drop)editor.commands.setTextSelection(drop.pos);
- void pasteImage(e.dataTransfer.files[0]);return true;
- },handlePaste(view,e){const files=[...(e.clipboardData?.files||[])].filter(f=>/^image\/(png|jpeg|webp|gif)$/.test(f.type));const html=e.clipboardData?.getData('text/html')||'';
+ editor=new Editor({element:host.querySelector('.doc-content'),extensions:[StarterKit.configure({link:{openOnClick:false}}),TableKit.configure({table:{resizable:true}}),DocumentImage.configure({allowBase64:true}),TextStyle,Color,Highlight.configure({multicolor:true}),TextAlign.configure({types:['heading','paragraph']}),Placeholder.configure({placeholder:'输入文字，或按 / 插入内容'})],content,onUpdate:()=>{update();onUpdate(editor.getHTML());},onSelectionUpdate:update,editorProps:{transformPastedHTML:normalizeClipboard,attributes:{'aria-label':'CMF文档正文',spellcheck:'false'},handlePaste(view,e){const files=[...(e.clipboardData?.files||[])].filter(f=>/^image\/(png|jpeg|webp|gif)$/.test(f.type));const html=e.clipboardData?.getData('text/html')||'';
  if(html){
   const t=document.createElement('template');t.innerHTML=html;
   const imgs=[...t.content.querySelectorAll('img')];
@@ -60,7 +55,30 @@ export function mount({element,content,onUpdate,onSave}){
  }
  if(!files.length)return false;e.preventDefault();for(const f of files)void pasteImage(f);return true;},handleKeyDown(view,e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();onSave();return true;}return false;}}});
  const imageState=document.createElement('p');imageState.className='doc-image-state';imageState.setAttribute('role','status');host.querySelector('.doc-paper').append(imageState);
- async function pasteImage(file){try{if(file.size>8*1024*1024)throw Error('图片超过 8 MB，请压缩后再插入');const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});if(editor.isDestroyed)return;editor.chain().focus().setImage({src,alt:file.type==='image/gif'?'GIF 动画':'粘贴的截图',ocrId:crypto.randomUUID()}).run();imageState.textContent=file.type==='image/gif'?'GIF 已插入':'截图已插入，可右键选择“识别文字”';}catch(e){imageState.textContent=e.message||'图片粘贴失败';}}
+
+ const paper=host.querySelector('.doc-paper');
+ paper.addEventListener('dragover',e=>{
+  if(!e.dataTransfer?.types.includes('Files'))return;
+  e.preventDefault();e.dataTransfer.dropEffect='copy';
+ },true);
+ paper.addEventListener('drop',async e=>{
+  const files=Array.from(e.dataTransfer?.files||[]);
+  if(!files.length)return;
+  e.preventDefault();e.stopPropagation();
+  const view=editor.view,rect=view.dom.getBoundingClientRect();
+  const point=view.posAtCoords({left:Math.max(rect.left+1,Math.min(e.clientX,rect.right-1)),top:e.clientY});
+  editor.commands.setTextSelection(point?.pos??(e.clientY<rect.top?1:editor.state.doc.content.size));
+  for(const file of files)await pasteImage(file);
+ },true);
+ async function pasteImage(file){try{
+ const gif=file.type==='image/gif'||/\.gif$/i.test(file.name);
+ if(gif){
+  if(file.size>16*1024*1024)throw Error('GIF 超过 16 MB，请压缩后再插入');
+  if(!/^GIF8[79]a$/.test(await file.slice(0,6).text()))throw Error('GIF 文件格式无效');
+  if(file.type!=='image/gif')file=file.slice(0,file.size,'image/gif');
+ }else if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('请拖入 GIF、PNG、JPEG 或 WebP 图片');
+ else if(file.size>8*1024*1024)throw Error('图片超过 8 MB，请压缩后再插入');
+ const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});if(editor.isDestroyed)return;editor.chain().focus().setImage({src,alt:file.type==='image/gif'?'GIF 动画':'粘贴的截图',ocrId:crypto.randomUUID()}).run();imageState.textContent=file.type==='image/gif'?'GIF 已插入':'截图已插入，可右键选择“识别文字”';}catch(e){imageState.textContent=e.message||'图片粘贴失败';}}
  const imageMenu=document.createElement('div');imageMenu.className='doc-menu doc-image-menu';imageMenu.hidden=true;const ocrButton=document.createElement('button');ocrButton.textContent='识别文字';const deleteImage=document.createElement('button');deleteImage.textContent='删除图片';imageMenu.append(ocrButton,deleteImage);host.append(imageMenu);let imageId,recognizing=false;
  const findImage=()=>{let result;editor.state.doc.descendants((node,pos)=>{if(node.type.name==='image'&&node.attrs.ocrId===imageId)result={node,pos};});return result;};
  host.querySelector('.doc-content').addEventListener('contextmenu',e=>{const img=e.target.closest('img');if(!img)return;e.preventDefault();let pos;editor.state.doc.descendants((n,p)=>{if(n.type.name==='image'&&editor.view.nodeDOM(p)===img)pos=p;});if(pos==null)return;editor.commands.setNodeSelection(pos);imageId=editor.state.doc.nodeAt(pos).attrs.ocrId||crypto.randomUUID();editor.commands.updateAttributes('image',{ocrId:imageId});ocrButton.hidden=/^data:image\/gif;/i.test(e.target.getAttribute('src')||'');imageMenu.hidden=false;imageMenu.style.left=Math.max(8,Math.min(innerWidth-285,e.clientX))+'px';imageMenu.style.top=Math.max(8,Math.min(innerHeight-120,e.clientY))+'px';});

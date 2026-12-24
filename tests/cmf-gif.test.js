@@ -8,3 +8,10 @@ test('CMF preserves GIF bytes without enabling arbitrary data URLs',()=>{
  assert.throws(()=>image(src.replace('gif','svg+xml')));
  assert.throws(()=>image(src+'<'));
 });
+
+test('CMF allows GIF over 8 MiB while retaining other image limits',()=>{
+ const src='data:image/gif;base64,R0lGODlh'+'A'.repeat(12*1024*1024);
+ const read=src=>content.validateTree([{tag:'img',src}])[0].src;
+ assert.equal(read(src).length,src.length);
+ assert.throws(()=>read(src.replace('gif','png')));
+});
