@@ -8,6 +8,22 @@ export const isExternalProcess=process=>(process==='注塑'||processes.includes(
 export const isOutsourced=config=>isExternalProcess(config.process);
 export function processLabel(process,t=value=>value){return `${t(process)}${isExternalProcess(process)?` · ${t('外包')}`:''}`;}
 export const finalProcesses=['注塑','CNC',...processes.filter(p=>p!=='CNC')];
+const metalSource='https://cncpasaulis.lt/en/charts/material-density-and-bar-weight-chart/';
+const plasticSource='https://eicac.co.uk/plastic-properties/';
+const cncStock=[
+ ['6082','铝合金 6082',2.70],['7075','铝合金 7075',2.81],
+ ['304','不锈钢 304',7.93],['316','不锈钢 316',8.00],
+ ['s235','结构钢 S235',7.85],['c45','碳钢 C45',7.85],['42crmo4','合金钢 42CrMo4',7.85],
+ ['cu','纯铜',8.96],['brass','黄铜 CuZn39Pb3',8.47],['ti','钛合金 Ti6Al4V',4.43],
+ ['pmma','亚克力 PMMA',1.19,plasticSource],['pp','聚丙烯 PP',0.91,plasticSource],
+ ["pom-c","POM-C",1.41,"https://www.ensingerplastics.com/en/shapes/acetal-tecaform-ah-natural"],
+ ["pa6","PA6",1.14,"https://www.ensingerplastics.com/en/shapes/pa6-tecamid-6-natural"],
+ ["ptfe","PTFE",2.15,"https://www.ensingerplastics.com/en-gb/shapes/tecaflon-ptfe-natural"],
+ ["abs","ABS",1.04,"https://www.ensingerplastics.com/en/shapes/tecaran-abs-grey"]
+].map(([id,name,density,densitySource=metalSource])=>({
+ id:'cnc_'+id,name,processes:['CNC'],density,densitySource,priceG:0,
+ note:'按成品净体积估重，具体密度以供料规格为准。毛坯及加工费人工核价。'
+}));
 export const materials=[
  {id:'pla',name:'PLA',processes:['FDM'],density:1.24,priceG:0.45,note:'刚度较好，耐热性有限'},
  {id:'petg',name:'PETG',processes:['FDM'],density:1.27,priceG:0.45,note:'兼顾韧性，需关注表面拉丝'},
@@ -24,12 +40,12 @@ export const materials=[
  {id:'pps_cf',name:'PPS-CF',processes:['FDM'],density:null,priceG:0,note:'按项目难度人工报价'},
  {id:'pa_cf',name:'PA-CF',processes:['FDM'],density:null,priceG:2.5,note:'风险浮动；需录入计价重量'},
  {id:'pa_gf',name:'PA-GF',processes:['FDM'],density:null,priceG:2.5,note:'风险浮动；需录入计价重量'},
- {id:'pas10',name:'PAS10（标准树脂）',processes:['LCD'],density:1.3,priceG:.8,note:'截图密度1.3；手办玩具类型'},
+ {id:'pas10',supplier:'黑格',name:'PAS10（标准树脂）',processes:['LCD'],density:1.3,priceG:.8,note:'截图密度1.3；手办玩具类型'},
  {id:'lcd_3280',name:'3280陶瓷树脂',processes:['LCD'],density:3,priceG:0,note:'截图密度3；按项目人工核价'},
  {id:'lcd_70a',name:'70A（测试中）',processes:['LCD'],density:1.3,priceG:0,note:'测试中软胶；按项目人工核价'},
- {id:'pau20',name:'PAU20（类PC黑色）',processes:['LCD'],density:1.3,priceG:1.8,note:'高韧性工程件，耐久2–4年'},
- {id:'pat10',name:'PAT10（高透）',processes:['LCD'],density:1.3,priceG:1.5,note:'透明处理可另加3元/g，耐久2–4年'},
- {id:'pau11',name:'PAU11（类ABS灰色）',processes:['LCD'],density:1.3,priceG:.9,note:'手办玩具类型'},
+ {id:'pau20',supplier:'黑格',name:'PAU20（类PC黑色）',processes:['LCD'],density:1.3,priceG:1.8,note:'高韧性工程件，耐久2–4年'},
+ {id:'pat10',supplier:'黑格',name:'PAT10（高透）',processes:['LCD'],density:1.3,priceG:1.5,note:'透明处理可另加3元/g，耐久2–4年'},
+ {id:'pau11',supplier:'黑格',name:'PAU11（类ABS灰色）',processes:['LCD'],density:1.3,priceG:.9,note:'手办玩具类型'},
  {id:'cmyk',name:'CMYK树脂',processes:['LCD'],density:1.3,priceG:1.5,note:'可调色，耐久2–4年'},
  {id:'resin_black',name:'黑色树脂',processes:['SLA'],density:null,priceG:1,note:'增值后处理按零件评估；需录入计价重量'},
  {id:'resin_translucent',name:'半透明树脂',processes:['SLA'],density:null,priceG:1,note:'表面后处理多；需录入计价重量'},
@@ -44,6 +60,7 @@ export const materials=[
  {id:'al',name:'铝合金 6061',processes:['CNC','SLM'],density:2.7,priceG:0.3,note:'CNC 关注刀具可达性与装夹；SLM 按供应商方案人工核价'},
  {id:'steel',name:'不锈钢',processes:['CNC','激光切割','SLM'],density:7.85,priceG:0.5,note:'需确认牌号与热处理'},
  {id:'nylon',name:'PA12 尼龙',processes:['SLS','MJF'],density:1.01,priceG:1.3,note:'关注吸湿、尺寸稳定及表面粗糙度'},
+ ...cncStock,
  ...filaments,
  {id:'pu',name:'PU 聚氨酯',processes:['硅胶复模'],density:1.1,priceG:1,note:'需确认母模、模具寿命与收缩率'}
 ];
