@@ -40,7 +40,10 @@ test('verified filament densities and CNC stock weights',()=>{
  }
  assert.deepEqual(materials.filter(m=>m.supplier==='黑格').map(m=>m.id).sort(),['pas10','pat10','pau11','pau20']);
  const stock=materials.filter(m=>m.id.startsWith('cnc_'));
- assert.equal(stock.length,16);
+ assert.equal(stock.length,24);
+ const woods=stock.filter(m=>m.id.startsWith('cnc_wood_'));
+ assert.deepEqual(woods.map(m=>m.density).sort(),[0.417,0.561,0.609,0.673,0.689,0.705,0.705,0.769]);
+ assert(woods.every(m=>m.processes.join()==='CNC'&&m.note.includes('12%')));
  for(const m of stock){
   const p={id:m.id,name:m.name,measurement:{volumeReliable:true,volumeMm3:1000},config:{materialId:m.id,process:'CNC',quantity:1,pricingMode:'standard',pricingScheme:'material'}};
   assert.equal(billingWeightState(p).value,m.density);

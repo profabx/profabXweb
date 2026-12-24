@@ -24,6 +24,19 @@ const cncStock=[
  id:'cnc_'+id,name,processes:['CNC'],density,densitySource,priceG:0,
  note:'按成品净体积估重，具体密度以供料规格为准。毛坯及加工费人工核价。'
 }));
+const cncWood=[
+ ["walnut","黑胡桃木",609,"https://www.americanhardwood.org/sites/default/files/publications/download/2024-05/AHEC_Species_Guide_2024_2ndEdition_English.pdf#page=27"],
+ ["white_oak","白橡木",769,"https://www.americanhardwood.org/sites/default/files/publications/download/2021-05/8168_AHEC_Species_Guide_March21_update_DIGITAL_Spreads_AW_01_compressed.pdf#page=20"],
+ ["red_oak","红橡木",705,"https://www.americanhardwood.org/sites/default/files/publications/download/2021-05/8168_AHEC_Species_Guide_March21_update_DIGITAL_Spreads_AW_01_compressed.pdf#page=6"],
+ ["cherry","樱桃木",561,"https://www.americanhardwood.org/sites/default/files/publications/download/2021-05/8168_AHEC_Species_Guide_March21_update_DIGITAL_Spreads_AW_01_compressed.pdf#page=13"],
+ ["hard_maple","硬枫木",705,"https://americanhardwood.org/en/american-hardwood/american-hard-maple"],
+ ["basswood","椴木",417,"https://www.americanhardwood.org/en/american-hardwood/american-basswood"],
+ ["ash","白蜡木",673,"https://www.americanhardwood.org/sites/default/files/publications/download/2021-05/8168_AHEC_Species_Guide_March21_update_DIGITAL_Spreads_AW_01_compressed.pdf#page=16"],
+ ["yellow_birch","黄桦木",689,"https://www.americanhardwood.org/sites/default/files/publications/download/2017-04/AHEC%20Sustainable%20American%20Hardwoods.pdf#page=27"]
+].map(([id,species,kgPerM3,densitySource])=>({
+ id:'cnc_wood_'+id,name:'实木 · 美国'+species,processes:['CNC'],density:kgPerM3/1000,densitySource,priceG:0,
+ note:'美国阔叶木外销委员会（AHEC）含水率 12% 时的平均密度。按成品净体积估重，实际重量随木料和含水率变化，需人工核价。'
+}));
 export const materials=[
  {id:'pla',name:'PLA',processes:['FDM'],density:1.24,priceG:0.45,note:'刚度较好，耐热性有限'},
  {id:'petg',name:'PETG',processes:['FDM'],density:1.27,priceG:0.45,note:'兼顾韧性，需关注表面拉丝'},
@@ -61,6 +74,7 @@ export const materials=[
  {id:'steel',name:'不锈钢',processes:['CNC','激光切割','SLM'],density:7.85,priceG:0.5,note:'需确认牌号与热处理'},
  {id:'nylon',name:'PA12 尼龙',processes:['SLS','MJF'],density:1.01,priceG:1.3,note:'关注吸湿、尺寸稳定及表面粗糙度'},
  ...cncStock,
+ ...cncWood,
  ...filaments,
  {id:'pu',name:'PU 聚氨酯',processes:['硅胶复模'],density:1.1,priceG:1,note:'需确认母模、模具寿命与收缩率'}
 ];
