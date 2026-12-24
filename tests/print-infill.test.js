@@ -6,3 +6,15 @@ test('unknown density and open geometry do not become trusted material usage; CN
 test('infill settings persist and apply to selected parts together',()=>{const a=part(),b={...part(),id:'b'},c={...part(),id:'c'};const updated=applySharedManufacturing([a,b,c],['a','b'],{printInfillPercent:35},a.config);assert.equal(updated[0].config.printInfillPercent,35);assert.equal(updated[1].config.printInfillPercent,35);assert.equal(updated[2].config.printInfillPercent,undefined);assert.equal(serializeProject({parts:updated}).parts[0].config.printInfillPercent,35);});
 
 test('new FDM assessment defaults to 15 percent while other additive processes remain solid',()=>{assert.equal(assessInfill(part('FDM'),1.24).percent,15);assert.equal(assessInfill(part('SLM'),2.7).percent,100);assert.equal(assessInfill(part('FDM',80),1.24).percent,80);});
+
+import {materials} from '../src/quote/catalog.js';
+import {enforceCncInfill} from '../src/quote/sharedParameters.js';
+test('all CNC grades stay solid on restore and mixed selection edits',()=>{
+ for(const m of materials.filter(m=>m.processes.includes('CNC'))){
+  const cnc=part('CNC',15);cnc.config.materialId=m.id;
+  const fdm={...part('FDM',15),id:'b'};
+  assert.equal(enforceCncInfill(cnc).config.printInfillPercent,100);
+  const changed=applySharedManufacturing([cnc,fdm],['a','b'],{printInfillPercent:30},fdm.config);
+  assert.deepEqual(changed.map(p=>p.config.printInfillPercent),[100,30]);
+ }
+});

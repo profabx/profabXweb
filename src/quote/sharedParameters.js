@@ -4,6 +4,11 @@ import {supplierFor,materials,suggestUnitPrice,isExternalProcess} from './catalo
 
 export const sharedManufacturingFields=['printInfillPercent','process','deviceId','materialId','materialSupplier','toleranceRequirements','quantity','finalProcess','color','matte','customColor','postProcess','reviewNote'];
 
+export function enforceCncInfill(part){
+ if(part.config?.process!=='CNC'||part.config.printInfillPercent===100)return part;
+ return {...part,config:{...part.config,printInfillPercent:100}};
+}
+
 export function applySharedManufacturing(parts,selectedIds,change,sourceConfig){
  const ids=new Set(selectedIds),patch={...change};
  if(Object.hasOwn(patch,'materialId')&&!Object.hasOwn(patch,'process'))patch.process=sourceConfig.process;
@@ -20,6 +25,6 @@ export function applySharedManufacturing(parts,selectedIds,change,sourceConfig){
    config.deviceOverride=null;config.outsourced=isExternalProcess(config.process);
    config.unitBaseYuan=suggestUnitPrice(part.measurement,config.process,config.materialId);
   }
-  return {...part,config:invalidateDyeingPrice(part.config,config)};
+  return enforceCncInfill({...part,config:invalidateDyeingPrice(part.config,config)});
  });
 }
